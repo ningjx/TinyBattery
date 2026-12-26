@@ -3,6 +3,7 @@ using System.Reflection;
 using Microsoft.Extensions.Logging;
 using TinyBattery.Abstractions.Paths;
 using TinyBattery.Abstractions.Plugins;
+using TinyBattery.Abstractions.Settings;
 using TinyBattery.Plugin.Logitech;
 
 namespace TinyBattery.App.Plugins;
@@ -20,17 +21,20 @@ public sealed class BundledPluginInstaller
 
     private readonly IAppPaths _paths;
     private readonly IPluginAssetCatalog _catalog;
+    private readonly IUserSettingsStore _settings;
     private readonly IBuiltInPluginRegistrar _registrar;
     private readonly ILogger<BundledPluginInstaller> _logger;
 
     public BundledPluginInstaller(
         IAppPaths paths,
         IPluginAssetCatalog catalog,
+        IUserSettingsStore settings,
         IBuiltInPluginRegistrar registrar,
         ILogger<BundledPluginInstaller> logger)
     {
         _paths = paths;
         _catalog = catalog;
+        _settings = settings;
         _registrar = registrar;
         _logger = logger;
     }
@@ -79,12 +83,9 @@ public sealed class BundledPluginInstaller
 
     private bool ExternalPluginExists(string id)
     {
-        foreach (var root in new[]
-                 {
-                     Path.Combine(AppContext.BaseDirectory, "plugins"),
-                     TinyBattery.Infrastructure.Plugins.PluginLoader.PortablePluginsDirectory(),
-                     _paths.PluginsDirectory,
-                 })
+        foreach (var root in TinyBattery.Infrastructure.Plugins.PluginDirectories.Resolve(
+                     _paths,
+                     _settings.Current.PluginDirectory))
         {
             if (File.Exists(Path.Combine(root, id, "plugin.json")))
             {

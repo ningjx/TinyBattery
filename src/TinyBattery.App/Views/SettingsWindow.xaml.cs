@@ -18,6 +18,7 @@ using TinyBattery.Abstractions.Settings;
 using TinyBattery.Abstractions.Startup;
 using TinyBattery.Abstractions.State;
 using TinyBattery.Abstractions.Themes;
+using TinyBattery.App.Hosting;
 using TinyBattery.App.Rendering;
 using TinyBattery.App.Tray;
 
@@ -41,6 +42,7 @@ public partial class SettingsWindow : Window
     private readonly IAutoStartService _autoStart;
     private readonly ITrayPresenter _tray;
     private readonly IPackageImporter _packageImporter;
+    private readonly IAppRestartService _restart;
     private readonly IServiceProvider _services;
 
     private AboutWindow? _aboutWindow;
@@ -59,6 +61,7 @@ public partial class SettingsWindow : Window
         IAutoStartService autoStart,
         ITrayPresenter tray,
         IPackageImporter packageImporter,
+        IAppRestartService restart,
         IServiceProvider services)
     {
         _definitions = definitions;
@@ -72,6 +75,7 @@ public partial class SettingsWindow : Window
         _autoStart = autoStart;
         _tray = tray;
         _packageImporter = packageImporter;
+        _restart = restart;
         _services = services;
         InitializeComponent();
         Loaded += OnLoaded;
@@ -109,6 +113,7 @@ public partial class SettingsWindow : Window
             BuildLiveDevices();
             BuildSlots();
             BuildDefinitionSummary();
+            UpdatePluginDirectoryDisplay();
             AutoStartCheckBox.IsChecked = _autoStart.IsEnabled;
             UpdateDiagnostics();
         }
@@ -154,12 +159,12 @@ public partial class SettingsWindow : Window
 
     private void ShowEmptyThemeState()
     {
-        ThemePreview.Source = FromIcon(_icons.GetDefaultIcon(80));
-        HeaderIcon.Source = FromIcon(_icons.GetDefaultIcon(32));
+        ThemePreview.Source = FromDefaultIcon(80);
+        HeaderIcon.Source = FromDefaultIcon(32);
         ThemeNameText.Text = "未安装 SVG 主题";
         ThemeDescriptionText.Text = "导入 .tbpack，或把主题文件夹放入 themes 目录。";
         ThemeMetaText.Text = "托盘当前使用程序默认图标";
-        Icon = FromIcon(_icons.GetDefaultIcon(32));
+        Icon = FromDefaultIcon(32);
     }
 
     private ThemeRow CreateThemeRow(IconThemeDescriptor theme)
@@ -205,7 +210,7 @@ public partial class SettingsWindow : Window
         ThemeMetaText.Text = string.Join(" · ", meta);
 
         var appIcon = LoadImage(theme.AppIconPath);
-        Icon = appIcon ?? FromIcon(_icons.GetDefaultIcon(32));
+        Icon = appIcon ?? FromDefaultIcon(32);
     }
 
     private ImageSource? RenderThemePreview(IconThemeDescriptor theme, int size)
@@ -225,7 +230,7 @@ public partial class SettingsWindow : Window
                 IconThemeDescriptor.FallbackId,
                 StringComparison.OrdinalIgnoreCase))
         {
-            return FromIcon(_icons.GetDefaultIcon(size));
+            return FromDefaultIcon(size);
         }
 
         try
@@ -516,17 +521,111 @@ public partial class SettingsWindow : Window
     {
         try
         {
-            Directory.CreateDirectory(_paths.PluginsDirectory);
+            var directory = GetEffectivePluginDirectory();
+            Directory.CreateDirectory(directory);
             Process.Start(new ProcessStartInfo
             {
-                FileName = _paths.PluginsDirectory,
-                UseShellExecute = true,
+                FileName = "explorer.exe",
+                Arguments = $"\"{directory}\"",
+                UseShellExecute = false,
             });
+            ShowStatus([$"已打开插件目录：{directory}"], success: true);
         }
         catch (Exception exception)
         {
             ShowStatus([exception.Message], success: false);
         }
+    }
+
+    private async void ChoosePluginFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var current = GetEffectivePluginDirectory();
+        var dialog = new OpenFolderDialog
+        {
+            Title = "选择插件目录",
+            Multiselect = false,
+        };
+        if (Directory.Exists(current))
+        {
+            dialog.InitialDirectory = current;
+        }
+
+        if (dialog.ShowDialog(this) == true)
+        {
+            await SavePluginDirectoryAsync(dialog.FolderName);
+        }
+    }
+
+    private async void ResetPluginFolder_Click(object sender, RoutedEventArgs e)
+    {
+        await SavePluginDirectoryAsync(null);
+    }
+
+    private async Task SavePluginDirectoryAsync(string? directory)
+    {
+        try
+        {
+            var previousDirectory = GetEffectivePluginDirectory();
+            var normalized = string.IsNullOrWhiteSpace(directory)
+                ? null
+                : Path.GetFullPath(directory.Trim());
+            _settings.Current.PluginDirectory = normalized;
+            await _settings.SaveAsync(_settings.Current, CancellationToken.None);
+            UpdatePluginDirectoryDisplay();
+            var effectiveDirectory = GetEffectivePluginDirectory();
+            if (string.Equals(
+                    previousDirectory,
+                    effectiveDirectory,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                ShowStatus([$"插件目录未变化：{effectiveDirectory}"], success: true);
+                return;
+            }
+
+            ShowStatus(
+                [
+                    normalized is null
+                        ? $"已恢复默认插件目录：{effectiveDirectory}"
+                        : $"插件目录已设为：{normalized}",
+                    "插件目录已更改，正在自动重启应用…",
+                ],
+                success: true);
+            await _restart.RestartAsync(reopenSettings: true);
+        }
+        catch (Exception exception)
+        {
+            ShowStatus([exception.Message], success: false);
+        }
+    }
+
+    private async void Restart_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            ShowStatus(["正在重启应用…"], success: true);
+            await _restart.RestartAsync(reopenSettings: true);
+        }
+        catch (Exception exception)
+        {
+            ShowStatus([exception.Message], success: false);
+        }
+    }
+
+    private string GetEffectivePluginDirectory() =>
+        TinyBattery.Infrastructure.Plugins.PluginDirectories.Resolve(
+            _paths,
+            _settings.Current.PluginDirectory)[0];
+
+    private void UpdatePluginDirectoryDisplay()
+    {
+        var path = GetEffectivePluginDirectory();
+        if (PluginDirectoryText is null)
+        {
+            return;
+        }
+
+        PluginDirectoryText.Text = path;
+        PluginDirectoryText.ToolTip = path;
     }
 
     private async void ImportPackage_Click(object sender, RoutedEventArgs e)
@@ -684,6 +783,12 @@ public partial class SettingsWindow : Window
         IconThemeKind.Plugin => "插件主题",
         _ => "未知类型",
     };
+
+    private ImageSource FromDefaultIcon(int size)
+    {
+        using var icon = _icons.GetDefaultIcon(size);
+        return FromIcon(icon);
+    }
 
     private static ImageSource FromIcon(System.Drawing.Icon icon)
     {

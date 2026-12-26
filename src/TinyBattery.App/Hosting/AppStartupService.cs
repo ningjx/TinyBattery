@@ -57,6 +57,8 @@ public sealed class AppStartupService : IHostedService
             appPaths.EnsureCreated();
         }
 
+        await _settings.LoadAsync(cancellationToken);
+
         try
         {
             _bundledPlugins.Install();
@@ -67,7 +69,6 @@ public sealed class AppStartupService : IHostedService
         }
 
         await _plugins.LoadAsync(cancellationToken);
-        await _settings.LoadAsync(cancellationToken);
         TryEnsureAutoStart();
         await _definitions.ReloadAsync(cancellationToken);
         await _themes.ReloadAsync(cancellationToken);

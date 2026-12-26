@@ -375,6 +375,7 @@ static JsonIconThemeStore CreateThemeStore(
 static async Task<(PluginAssetCatalog Catalog, ProtocolRegistry Registry)> LoadPluginsAsync(
     AppPaths paths)
 {
+    var settings = await LoadSettingsAsync(paths);
     var catalog = new PluginAssetCatalog();
     var registry = new ProtocolRegistry(
         [new RequestResponseProtocol(NullLogger<RequestResponseProtocol>.Instance)]);
@@ -382,6 +383,7 @@ static async Task<(PluginAssetCatalog Catalog, ProtocolRegistry Registry)> LoadP
         paths,
         catalog,
         registry,
+        settings,
         new PluginManifestValidator(),
         NullLoggerFactory.Instance,
         NullLogger<PluginLoader>.Instance);

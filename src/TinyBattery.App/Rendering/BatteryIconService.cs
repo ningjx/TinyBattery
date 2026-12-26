@@ -88,9 +88,10 @@ public sealed class BatteryIconService : IBatteryIconService
     {
         lock (_gate)
         {
+            Drawing.Icon cached;
             try
             {
-                return (_cache ?? throw new InvalidOperationException(
+                cached = (_cache ?? throw new InvalidOperationException(
                     "The battery icon service has not been initialized.")).Get(frame, size);
             }
             catch (Exception exception)
@@ -99,8 +100,11 @@ public sealed class BatteryIconService : IBatteryIconService
                     exception,
                     "Icon rendering failed for theme '{ThemeId}'; using the classic fallback.",
                     _themeId);
-                return _fallbackCache.Get(frame, size);
+                cached = _fallbackCache.Get(frame, size);
             }
+
+            // Callers such as H.NotifyIcon take ownership and dispose replaced icons.
+            return (Drawing.Icon)cached.Clone();
         }
     }
 
@@ -108,7 +112,7 @@ public sealed class BatteryIconService : IBatteryIconService
         GetDefaultIcon(TrayIconSize);
 
     public Drawing.Icon GetDefaultIcon(int size) =>
-        _defaultIcons.GetDefaultIcon(size);
+        (Drawing.Icon)_defaultIcons.GetDefaultIcon(size).Clone();
 
     public void Dispose()
     {

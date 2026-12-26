@@ -317,6 +317,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <Grid Grid.Row="0">
@@ -339,7 +340,38 @@
                             </StackPanel>
                         </Grid>
 
-                        <StackPanel Grid.Row="1"
+                        <Grid Grid.Row="1"
+                              Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource MetaText}"
+                                       Text="插件目录" />
+                            <TextBlock x:Name="PluginDirectoryText"
+                                       Grid.Column="1"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Button Grid.Column="2"
+                                    Margin="8,0,0,0"
+                                    Click="ChoosePluginFolder_Click"
+                                    Content="选择…"
+                                    Style="{StaticResource SoftButton}" />
+                            <Button Grid.Column="3"
+                                    Margin="6,0,0,0"
+                                    Click="ResetPluginFolder_Click"
+                                    Content="默认"
+                                    Style="{StaticResource SoftButton}" />
+                        </Grid>
+
+                        <StackPanel Grid.Row="2"
                                     Margin="0,6,0,0"
                                     Orientation="Horizontal">
                             <Button Margin="0,0,8,0"
@@ -350,12 +382,16 @@
                                     Click="OpenPluginFolder_Click"
                                     Content="打开插件目录"
                                     Style="{StaticResource SoftButton}" />
-                            <Button Click="Reload_Click"
+                            <Button Margin="0,0,8,0"
+                                    Click="Reload_Click"
                                     Content="重新加载"
+                                    Style="{StaticResource SoftButton}" />
+                            <Button Click="Restart_Click"
+                                    Content="重启应用"
                                     Style="{StaticResource SoftButton}" />
                         </StackPanel>
 
-                        <Border Grid.Row="2"
+                        <Border Grid.Row="3"
                                 Margin="0,6,0,0"
                                 Padding="8,6"
                                 Background="{StaticResource SubtleBrush}"

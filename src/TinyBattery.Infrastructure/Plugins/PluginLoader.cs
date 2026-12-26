@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using TinyBattery.Abstractions.Paths;
 using TinyBattery.Abstractions.Plugins;
 using TinyBattery.Abstractions.Protocols;
+using TinyBattery.Abstractions.Settings;
 
 namespace TinyBattery.Infrastructure.Plugins;
 
@@ -13,6 +14,7 @@ public sealed class PluginLoader : IPluginLoader, IBuiltInPluginRegistrar
     private readonly IAppPaths _paths;
     private readonly PluginAssetCatalog _catalog;
     private readonly IProtocolRegistry _registry;
+    private readonly IUserSettingsStore _settings;
     private readonly PluginManifestValidator _validator;
     private readonly ILoggerFactory _loggerFactory;
     private readonly ILogger<PluginLoader> _logger;
@@ -24,6 +26,7 @@ public sealed class PluginLoader : IPluginLoader, IBuiltInPluginRegistrar
         IAppPaths paths,
         PluginAssetCatalog catalog,
         IProtocolRegistry registry,
+        IUserSettingsStore settings,
         PluginManifestValidator validator,
         ILoggerFactory loggerFactory,
         ILogger<PluginLoader> logger)
@@ -31,6 +34,7 @@ public sealed class PluginLoader : IPluginLoader, IBuiltInPluginRegistrar
         _paths = paths;
         _catalog = catalog;
         _registry = registry;
+        _settings = settings;
         _validator = validator;
         _loggerFactory = loggerFactory;
         _logger = logger;
@@ -40,7 +44,9 @@ public sealed class PluginLoader : IPluginLoader, IBuiltInPluginRegistrar
     {
         var visitedDirectories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var root in GetRoots())
+        foreach (var root in PluginDirectories.Resolve(
+                     _paths,
+                     _settings.Current.PluginDirectory))
         {
             ct.ThrowIfCancellationRequested();
             if (!Directory.Exists(root))
@@ -109,13 +115,6 @@ public sealed class PluginLoader : IPluginLoader, IBuiltInPluginRegistrar
                 "Built-in plugin '{PluginId}' failed to register.",
                 plugin.Id);
         }
-    }
-
-    private IEnumerable<string> GetRoots()
-    {
-        yield return _paths.PluginsDirectory;
-        yield return PortablePluginsDirectory();
-        yield return Path.Combine(AppContext.BaseDirectory, "plugins");
     }
 
     public static string PortablePluginsDirectory()

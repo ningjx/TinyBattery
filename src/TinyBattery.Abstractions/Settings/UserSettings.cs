@@ -20,6 +20,8 @@ public sealed class UserSettings
 
     public string? UpdateFeedUrl { get; set; }
 
+    public string? PluginDirectory { get; set; }
+
     public string UpdateChannel { get; set; } = "stable";
 
     public bool CheckForUpdatesOnStartup { get; set; } = true;

@@ -2,6 +2,7 @@ using System.IO;
 using Microsoft.Extensions.Logging.Abstractions;
 using TinyBattery.Abstractions.Paths;
 using TinyBattery.Abstractions.Protocols;
+using TinyBattery.Abstractions.Settings;
 using TinyBattery.Infrastructure.Plugins;
 
 namespace TinyBattery.Infrastructure.Tests;
@@ -109,14 +110,90 @@ public sealed class PluginLoaderTests
         }
     }
 
-    private static PluginLoader CreateLoader(string root, PluginAssetCatalog catalog) =>
-        new(
+    [Fact]
+    public async Task ConfiguredPluginDirectory_ReplacesDefaultRoots()
+    {
+        var root = CreateRoot();
+        try
+        {
+            await WriteDataPluginAsync(
+                Path.Combine(root, "plugins", "default-plugin"),
+                "default-plugin",
+                "default-device");
+            var customRoot = Path.Combine(root, "custom-plugins");
+            await WriteDataPluginAsync(
+                Path.Combine(customRoot, "custom-plugin"),
+                "custom-plugin",
+                "custom-device");
+
+            var catalog = new PluginAssetCatalog();
+            var loader = CreateLoader(root, catalog, customRoot);
+            await loader.LoadAsync(CancellationToken.None);
+
+            Assert.Contains(catalog.DeviceDefinitionPaths, path =>
+                path.EndsWith("custom-device.json", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(catalog.DeviceDefinitionPaths, path =>
+                path.EndsWith("default-device.json", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            DeleteRoot(root);
+        }
+    }
+
+    private static async Task WriteDataPluginAsync(
+        string directory,
+        string id,
+        string deviceName)
+    {
+        Directory.CreateDirectory(Path.Combine(directory, "devices"));
+        await File.WriteAllTextAsync(
+            Path.Combine(directory, "plugin.json"),
+            $$"""
+              {
+                "schemaVersion": 1,
+                "id": "{{id}}",
+                "name": "{{id}}",
+                "version": "1.0.0",
+                "devices": ["devices"]
+              }
+              """);
+        await File.WriteAllTextAsync(
+            Path.Combine(directory, "devices", $"{deviceName}.json"),
+            "{}");
+    }
+
+    private static PluginLoader CreateLoader(
+        string root,
+        PluginAssetCatalog catalog,
+        string? pluginDirectory = null)
+    {
+        var settings = new FakeSettingsStore
+        {
+            Current = new UserSettings { PluginDirectory = pluginDirectory },
+        };
+        return new PluginLoader(
             new TestPaths(root),
             catalog,
             new FakeProtocolRegistry(),
+            settings,
             new PluginManifestValidator(),
             NullLoggerFactory.Instance,
             NullLogger<PluginLoader>.Instance);
+    }
+
+    private sealed class FakeSettingsStore : IUserSettingsStore
+    {
+        public UserSettings Current { get; set; } = new();
+
+        public Task LoadAsync(CancellationToken ct) => Task.CompletedTask;
+
+        public Task SaveAsync(UserSettings settings, CancellationToken ct)
+        {
+            Current = settings;
+            return Task.CompletedTask;
+        }
+    }
 
     private static string CreateRoot() =>
         Path.Combine(Path.GetTempPath(), "TinyBattery.Tests", Guid.NewGuid().ToString("N"));

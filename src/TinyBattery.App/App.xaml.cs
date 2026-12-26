@@ -1,6 +1,9 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Diagnostics;
+using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using TinyBattery.App.Hosting;
 using TinyBattery.App.Views;
 
@@ -20,7 +23,14 @@ public partial class App : Application
             return;
         }
 
-        var hostArgs = e.Args
+        var restartArgs = e.Args.ToList();
+        var previousProcessId = RestartArguments.ExtractWaitForProcessId(restartArgs);
+        if (previousProcessId is int processId)
+        {
+            WaitForPreviousInstanceExit(processId);
+        }
+
+        var hostArgs = restartArgs
             .Where(arg => !string.Equals(
                 arg,
                 "--background",
@@ -28,14 +38,45 @@ public partial class App : Application
             .ToArray();
         var builder = Host.CreateApplicationBuilder(hostArgs);
         builder.Services.AddTinyBatteryApp();
+        builder.Services.AddSingleton<IAppRestartService>(provider =>
+            new AppRestartService(
+                restartArgs,
+                provider.GetRequiredService<ILogger<AppRestartService>>()));
         _host = builder.Build();
         await _host.StartAsync();
 
-        if (e.Args.Any(arg => string.Equals(arg, "--settings", StringComparison.OrdinalIgnoreCase)))
+        if (restartArgs.Any(arg => string.Equals(
+                arg,
+                RestartArguments.SettingsOption,
+                StringComparison.OrdinalIgnoreCase)))
         {
             var settings = _host.Services.GetRequiredService<SettingsWindow>();
             settings.Show();
             settings.Activate();
+        }
+    }
+
+    private static void WaitForPreviousInstanceExit(int processId)
+    {
+        try
+        {
+            using var previous = Process.GetProcessById(processId);
+            using var current = Process.GetCurrentProcess();
+            if (!string.Equals(
+                    previous.ProcessName,
+                    current.ProcessName,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            previous.WaitForExit((int)TimeSpan.FromSeconds(15).TotalMilliseconds);
+        }
+        catch (Exception exception) when (
+            exception is ArgumentException
+                or InvalidOperationException
+                or Win32Exception)
+        {
         }
     }
 

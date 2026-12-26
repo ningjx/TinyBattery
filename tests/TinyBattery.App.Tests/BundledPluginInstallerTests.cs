@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging.Abstractions;
 using TinyBattery.Abstractions.Plugins;
+using TinyBattery.Abstractions.Settings;
 using TinyBattery.App.Plugins;
 using TinyBattery.Infrastructure.Paths;
 using TinyBattery.Infrastructure.Plugins;
@@ -20,6 +21,7 @@ public sealed class BundledPluginInstallerTests
             var installer = new BundledPluginInstaller(
                 paths,
                 catalog,
+                new FakeSettingsStore(),
                 new RecordingRegistrar(),
                 NullLogger<BundledPluginInstaller>.Instance);
 
@@ -50,6 +52,7 @@ public sealed class BundledPluginInstallerTests
             var installer = new BundledPluginInstaller(
                 paths,
                 catalog,
+                new FakeSettingsStore(),
                 new RecordingRegistrar(),
                 NullLogger<BundledPluginInstaller>.Instance);
 
@@ -80,6 +83,7 @@ public sealed class BundledPluginInstallerTests
             var installer = new BundledPluginInstaller(
                 paths,
                 catalog,
+                new FakeSettingsStore(),
                 new RecordingRegistrar(),
                 NullLogger<BundledPluginInstaller>.Instance);
 
@@ -118,6 +122,7 @@ public sealed class BundledPluginInstallerTests
             var installer = new BundledPluginInstaller(
                 paths,
                 catalog,
+                new FakeSettingsStore(),
                 new RecordingRegistrar(),
                 NullLogger<BundledPluginInstaller>.Instance);
 
@@ -126,6 +131,44 @@ public sealed class BundledPluginInstallerTests
             Assert.DoesNotContain(
                 catalog.DeviceDefinitionPaths,
                 path => path.Contains($"{Path.DirectorySeparatorChar}lofree{Path.DirectorySeparatorChar}devices{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            DeleteRoot(root);
+        }
+    }
+
+    [Fact]
+    public void Install_RespectsCustomPluginDirectory()
+    {
+        var root = CreateRoot();
+        try
+        {
+            var paths = new AppPaths(root);
+            var custom = Path.Combine(root, "custom-plugins");
+            Directory.CreateDirectory(Path.Combine(custom, "lofree"));
+            File.WriteAllText(
+                Path.Combine(custom, "lofree", "plugin.json"),
+                "{}");
+            var settings = new FakeSettingsStore
+            {
+                Current = new UserSettings { PluginDirectory = custom },
+            };
+            var catalog = new PluginAssetCatalog();
+            var installer = new BundledPluginInstaller(
+                paths,
+                catalog,
+                settings,
+                new RecordingRegistrar(),
+                NullLogger<BundledPluginInstaller>.Instance);
+
+            installer.Install();
+
+            Assert.DoesNotContain(
+                catalog.DeviceDefinitionPaths,
+                path => path.Contains(
+                    $"{Path.DirectorySeparatorChar}lofree{Path.DirectorySeparatorChar}devices{Path.DirectorySeparatorChar}",
+                    StringComparison.OrdinalIgnoreCase));
         }
         finally
         {
@@ -148,6 +191,19 @@ public sealed class BundledPluginInstallerTests
     {
         public void Register(ITinyBatteryPlugin plugin, string pluginDirectory)
         {
+        }
+    }
+
+    private sealed class FakeSettingsStore : IUserSettingsStore
+    {
+        public UserSettings Current { get; set; } = new();
+
+        public Task LoadAsync(CancellationToken ct) => Task.CompletedTask;
+
+        public Task SaveAsync(UserSettings settings, CancellationToken ct)
+        {
+            Current = settings;
+            return Task.CompletedTask;
         }
     }
 }
