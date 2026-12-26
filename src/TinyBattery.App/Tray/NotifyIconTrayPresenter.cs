@@ -290,20 +290,20 @@ public sealed class NotifyIconTrayPresenter : ITrayPresenter
         _themeMenu.Items.Clear();
         _displayMenu.Items.Clear();
 
-        var svgThemes = _themes.Themes
-            .Where(candidate => candidate.Kind == IconThemeKind.Svg)
+        var selectableThemes = _themes.Themes
+            .Where(candidate => candidate.IsSelectable)
             .OrderBy(candidate => candidate.DisplayName, StringComparer.OrdinalIgnoreCase)
             .ToArray();
-        _themeMenu.Header = svgThemes.Length > 0
-            ? $"主题 · {(theme.Kind == IconThemeKind.Svg ? theme.DisplayName : "未选择")}"
+        _themeMenu.Header = selectableThemes.Length > 0
+            ? $"主题 · {(theme.IsSelectable ? theme.DisplayName : "未选择")}"
             : "主题";
-        if (svgThemes.Length == 0)
+        if (selectableThemes.Length == 0)
         {
             _themeMenu.Items.Add(DisabledItem("未安装 SVG 主题"));
         }
         else
         {
-            foreach (var candidate in svgThemes)
+            foreach (var candidate in selectableThemes)
             {
                 var item = NewMenuItem(candidate.DisplayName);
                 item.IsCheckable = true;
@@ -321,12 +321,12 @@ public sealed class NotifyIconTrayPresenter : ITrayPresenter
             }
         }
 
-        var hasSvgTheme = theme.Kind == IconThemeKind.Svg;
-        _displayMenu.Header = hasSvgTheme && theme.SlotCount > 1
+        var hasSelectableTheme = theme.IsSelectable;
+        _displayMenu.Header = hasSelectableTheme && theme.SlotCount > 1
             ? "显示设备 · 多设备"
             : "显示设备";
-        _displayMenu.IsEnabled = hasSvgTheme;
-        if (!hasSvgTheme)
+        _displayMenu.IsEnabled = hasSelectableTheme;
+        if (!hasSelectableTheme)
         {
             _displayMenu.Items.Add(DisabledItem("安装 SVG 主题后可配置"));
             return;

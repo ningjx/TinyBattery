@@ -22,6 +22,10 @@ public sealed record IconThemeDescriptor(
 
     public int SlotCount => Svg?.Slots.Count ?? 1;
 
+    public bool IsSelectable =>
+        !string.Equals(Id, FallbackId, StringComparison.OrdinalIgnoreCase)
+        && Kind is IconThemeKind.Svg or IconThemeKind.Classic;
+
     public IReadOnlyList<IconThemeSlot> Slots => Svg?.Slots
         ?? [new IconThemeSlot("main", null, IconFillMode.Tint, "")];
 

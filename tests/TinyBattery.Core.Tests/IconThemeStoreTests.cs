@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging.Abstractions;
 using TinyBattery.Abstractions.Settings;
+using TinyBattery.Abstractions.Themes;
 using TinyBattery.Core.Themes;
 
 namespace TinyBattery.Core.Tests;
@@ -69,6 +70,33 @@ public sealed class IconThemeStoreTests
             await store.ReloadAsync(CancellationToken.None);
 
             Assert.Equal("classic", store.Selected.Id);
+        }
+        finally
+        {
+            DeleteRoot(root);
+        }
+    }
+
+    [Fact]
+    public async Task BuiltInClassicTheme_IsSelectable()
+    {
+        var root = CreateRoot();
+        try
+        {
+            var catalog = new FakePluginAssetCatalog();
+            catalog.ThemeManifests.Add(
+                Path.Combine(AppContext.BaseDirectory, "Fixtures", "classic.theme.json"));
+            var settings = new FakeUserSettingsStore
+            {
+                Current = new UserSettings { BatteryThemeId = "classic" },
+            };
+            var store = CreateStore(root, settings, catalog);
+
+            await store.ReloadAsync(CancellationToken.None);
+
+            Assert.Equal("classic", store.Selected.Id);
+            Assert.Equal(IconThemeKind.Classic, store.Selected.Kind);
+            Assert.True(store.Selected.IsSelectable);
         }
         finally
         {

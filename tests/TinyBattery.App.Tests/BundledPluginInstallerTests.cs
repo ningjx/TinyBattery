@@ -70,6 +70,40 @@ public sealed class BundledPluginInstallerTests
     }
 
     [Fact]
+    public void Install_WritesBundledClassicTheme()
+    {
+        var root = CreateRoot();
+        try
+        {
+            var paths = new AppPaths(root);
+            var catalog = new PluginAssetCatalog();
+            var installer = new BundledPluginInstaller(
+                paths,
+                catalog,
+                new RecordingRegistrar(),
+                NullLogger<BundledPluginInstaller>.Instance);
+
+            installer.Install();
+
+            var themePath = Assert.Single(
+                catalog.ThemeManifestPaths,
+                path => path.EndsWith(
+                    Path.Combine("classic-theme", "theme.json"),
+                    StringComparison.OrdinalIgnoreCase));
+            Assert.True(File.Exists(themePath));
+            var json = File.ReadAllText(themePath);
+            Assert.Contains("\"id\": \"classic\"", json);
+            Assert.Contains("\"kind\": \"classic\"", json);
+            Assert.False(
+                File.Exists(Path.Combine(Path.GetDirectoryName(themePath)!, "icon.svg")));
+        }
+        finally
+        {
+            DeleteRoot(root);
+        }
+    }
+
+    [Fact]
     public void Install_RespectsExternalLofreePlugin()
     {
         var root = CreateRoot();

@@ -125,7 +125,7 @@ public partial class SettingsWindow : Window
     private async Task BuildThemesAsync()
     {
         var rows = _themes.Themes
-            .Where(theme => theme.Kind == IconThemeKind.Svg)
+            .Where(theme => theme.IsSelectable)
             .Select(theme => CreateThemeRow(theme))
             .ToArray();
         ThemeList.ItemsSource = rows;
@@ -272,7 +272,7 @@ public partial class SettingsWindow : Window
         try
         {
             var theme = _themes.Selected;
-            if (theme.Kind != IconThemeKind.Svg)
+            if (!theme.IsSelectable)
             {
                 SlotPanel.Children.Clear();
                 DeviceCountText.Text = "未安装主题";

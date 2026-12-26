@@ -17,8 +17,6 @@ public sealed class BundledPluginInstaller
         "TinyBattery.Bundled.mchose.devices.mchose.a7-v3-pro.json";
     private const string ClassicThemeResource =
         "TinyBattery.Bundled.classic.theme.json";
-    private const string ClassicIconResource =
-        "TinyBattery.Bundled.classic.icon.svg";
 
     private readonly IAppPaths _paths;
     private readonly IPluginAssetCatalog _catalog;
@@ -73,7 +71,6 @@ public sealed class BundledPluginInstaller
             var directory = Path.Combine(root, "classic-theme");
             var themePath = Path.Combine(directory, "theme.json");
             WriteResource(ClassicThemeResource, themePath);
-            WriteResource(ClassicIconResource, Path.Combine(directory, "icon.svg"));
             _catalog.AddThemeManifestPath(themePath);
         }
 

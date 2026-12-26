@@ -39,8 +39,6 @@
                       LogicalName="TinyBattery.Bundled.mchose.devices.mchose.a7-v3-pro.json" />
     <EmbeddedResource Include="..\..\plugins\classic-theme\themes\classic\theme.json"
                       LogicalName="TinyBattery.Bundled.classic.theme.json" />
-    <EmbeddedResource Include="..\..\plugins\classic-theme\themes\classic\icon.svg"
-                      LogicalName="TinyBattery.Bundled.classic.icon.svg" />
   </ItemGroup>
 
   <Target Name="ExcludePdbFromPublish" AfterTargets="ComputeFilesToPublish">

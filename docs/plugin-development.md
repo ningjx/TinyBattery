@@ -7,7 +7,7 @@ TinyBattery 的设备和主题都通过插件提供。插件分为两类：
 | 数据插件 | 设备定义 JSON、SVG 主题 | 否 |
 | 代码插件 | 设备定义 + 自定义电池协议 | 是 |
 
-用户主题统一使用 SVG；图片主题和旧版 `classic` 主题仅作为历史兼容读取，不再允许导入。
+用户主题统一使用 SVG；内置 Classic 主题沿用 LofreeLocker 的经典渲染，其他旧版 `classic` 主题和图片主题不再允许导入。
 
 ## 目录结构
 
@@ -117,7 +117,7 @@ void AddDeviceDefinitionPath(string path);
 void AddThemeManifestPath(string path);
 ```
 
-当前可选择主题只支持 SVG 文件主题；`AddIconTheme` 注册的代码主题不会进入主题选择列表，建议不要依赖它。
+可选择主题支持 SVG 文件主题和内置 Classic 经典主题；`AddIconTheme` 注册的代码主题不会进入主题选择列表，建议不要依赖它。
 
 `IPluginContext` 提供插件目录和 `ILoggerFactory`。
 

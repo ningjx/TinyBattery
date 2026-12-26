@@ -26,6 +26,9 @@
     <None Include="..\..\plugins\mchose\devices\mchose.a7-v3-pro.json"
           Link="Fixtures\mchose.a7-v3-pro.json"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\plugins\classic-theme\themes\classic\theme.json"
+          Link="Fixtures\classic.theme.json"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

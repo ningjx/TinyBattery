@@ -176,10 +176,10 @@ public sealed class JsonIconThemeStore : IIconThemeStore
             return;
         }
 
-        if (theme.Kind != IconThemeKind.Svg)
+        if (!theme.IsSelectable)
         {
             _logger.LogInformation(
-                "Ignoring legacy theme '{Path}' ({Kind}); only SVG themes are selectable.",
+                "Ignoring legacy theme '{Path}' ({Kind}); only SVG themes and Classic themes are selectable.",
                 manifestPath,
                 theme.Kind);
             return;
