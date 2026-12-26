@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "lofree",
+  "name": "Lofree Devices",
+  "version": "1.0.0",
+  "description": "Read-only battery support for Lofree Flow Lite on its 2.4 GHz receiver: percentage, charging state and voltage.",
+  "devices": ["devices"]
+}

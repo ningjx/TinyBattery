@@ -4,7 +4,7 @@ Windows 托盘电量监视器。应用本体只提供框架，设备支持和图
 
 ## 特性
 
-- USB HID / HID++ 设备电量读取，支持多接口、多连接方式匹配。
+- USB HID / HID++ 设备电量读取，支持多接口、多连接方式匹配。内置 Logitech G913 TKL 与 Lofree Flow Lite 设备支持。
 - SVG 图标主题，单主题可同时显示多个设备槽位。
 - 托盘右键菜单直接切换主题、分配设备。
 - 统一 `.tbpack` 包导入，包内可混合多个设备定义和主题。
@@ -53,7 +53,7 @@ dotnet publish src/TinyBattery.App/TinyBattery.App.csproj -p:PublishProfile=win-
 artifacts/publish/win-x64/TinyBattery.exe
 ```
 
-该发布为 win-x64、self-contained、单文件。内置 Logitech 设备定义和 Classic SVG 主题嵌入 exe，首次运行释放到 `%LOCALAPPDATA%\TinyBattery\bundled\<版本>`，不需要外部 `plugins` 文件夹。
+该发布为 win-x64、self-contained、单文件。内置 Logitech G913 TKL、Lofree Flow Lite 设备定义和 Classic SVG 主题嵌入 exe，首次运行释放到 `%LOCALAPPDATA%\TinyBattery\bundled\<版本>`，不需要外部 `plugins` 文件夹。
 
 ## 数据目录
 

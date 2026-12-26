@@ -28,9 +28,67 @@ public sealed class RequestResponseProtocolTests
 
         var reading = Assert.Single(readings);
         Assert.Equal(95, reading.Battery.Percent);
+        Assert.Equal(ChargingState.Discharging, reading.Battery.Charging);
+        Assert.Equal(4261, reading.Battery.VoltageMv);
         Assert.Equal(
             "08040000008000000000000000000000C9",
             Convert.ToHexString(Assert.Single(connection.Writes)));
+    }
+
+    [Fact]
+    public async Task LofreeHardwareReply_DecodesPercentChargingAndVoltage()
+    {
+        var definition = LoadLofree();
+        var connection = new FakeHidConnection(
+            Candidate(),
+            Convert.FromHexString("0804000000845F00106C000000000000EA"));
+        var protocol = new RequestResponseProtocol(
+            NullLogger<RequestResponseProtocol>.Instance);
+
+        var readings = await protocol.ReadAsync(
+            new ProtocolContext(Candidate(), connection, definition),
+            CancellationToken.None);
+
+        var reading = Assert.Single(readings);
+        Assert.Equal(95, reading.Battery.Percent);
+        Assert.Equal(ChargingState.Discharging, reading.Battery.Charging);
+        Assert.Equal(4204, reading.Battery.VoltageMv);
+    }
+
+    [Fact]
+    public async Task LofreeChargingFlag_ReturnsCharging()
+    {
+        var definition = LoadLofree();
+        var connection = new FakeHidConnection(
+            Candidate(),
+            LofreeResponse(0x64, charging: 1, highVoltageByte: 0x10, lowVoltageByte: 0x6C));
+        var protocol = new RequestResponseProtocol(
+            NullLogger<RequestResponseProtocol>.Instance);
+
+        var readings = await protocol.ReadAsync(
+            new ProtocolContext(Candidate(), connection, definition),
+            CancellationToken.None);
+
+        var reading = Assert.Single(readings);
+        Assert.Equal(100, reading.Battery.Percent);
+        Assert.Equal(ChargingState.Charging, reading.Battery.Charging);
+        Assert.Equal(4204, reading.Battery.VoltageMv);
+    }
+
+    [Fact]
+    public async Task LofreeErrorStatusReply_IsIgnored()
+    {
+        var definition = LoadLofree(timeoutMs: 100);
+        var response = LofreeResponse(0x5F);
+        response[2] = 0x01;
+        var connection = new FakeHidConnection(Candidate(), response);
+        var protocol = new RequestResponseProtocol(
+            NullLogger<RequestResponseProtocol>.Instance);
+
+        await Assert.ThrowsAsync<ProtocolException>(() =>
+            protocol.ReadAsync(
+                new ProtocolContext(Candidate(), connection, definition),
+                CancellationToken.None));
     }
 
     [Fact]
@@ -107,16 +165,21 @@ public sealed class RequestResponseProtocolTests
         InputReportLength: 17,
         OutputReportLength: 17);
 
-    private static byte[] LofreeResponse(byte percent, byte command = 0x04)
+    private static byte[] LofreeResponse(
+        byte percent,
+        byte command = 0x04,
+        byte charging = 0,
+        byte highVoltageByte = 0x10,
+        byte lowVoltageByte = 0xA5)
     {
         var response = new byte[17];
         response[0] = 0x08;
         response[1] = command;
         response[5] = 0x84;
         response[6] = percent;
-        response[7] = 0x00;
-        response[8] = 0x10;
-        response[9] = 0xA5;
+        response[7] = charging;
+        response[8] = highVoltageByte;
+        response[9] = lowVoltageByte;
         return response;
     }
 

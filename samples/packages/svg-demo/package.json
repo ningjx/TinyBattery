@@ -3,14 +3,14 @@
   "schemaVersion": 1,
   "id": "example.svg-demo",
   "name": "SVG Theme Demo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "0.1.0",
   "author": "TinyBattery",
   "description": "One device definition and two SVG themes, imported through one package.",
   "devices": [
     {
       "id": "lofree.flow-lite",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "path": "devices/lofree.flow-lite.json"
     }
   ],

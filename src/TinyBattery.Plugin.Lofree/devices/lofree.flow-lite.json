@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../schemas/device-definition.schema.json",
+  "schemaVersion": 2,
+  "version": "1.1.0",
+  "id": "lofree.flow-lite",
+  "displayName": "Lofree Flow Lite",
+  "vendor": "Lofree",
+  "enabled": true,
+  "priority": 0,
+  "matches": [
+    {
+      "label": "2.4G Receiver (05AC:024F)",
+      "transport": "hid",
+      "vendorId": 1452,
+      "productId": 591,
+      "usagePage": 65282,
+      "usage": 2,
+      "interface": "MI_01",
+      "inputReportLength": 17,
+      "outputReportLength": 17
+    },
+    {
+      "label": "2.4G Receiver (3554:FA0A)",
+      "transport": "hid",
+      "vendorId": 13652,
+      "productId": 64010,
+      "usagePage": 65282,
+      "usage": 2,
+      "productRegex": "2\\.4G Wireless Receiver"
+    }
+  ],
+  "protocol": {
+    "kind": "hid.request-response",
+    "options": {
+      "reportId": 8,
+      "includeReportId": true,
+      "timeoutMs": 2000,
+      "request": {
+        "payload": [4, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "checksum": {
+          "kind": "sum8",
+          "range": [0, 15],
+          "target": 85,
+          "at": 16
+        }
+      },
+      "response": {
+        "match": [
+          { "offset": 0, "equals": 8 },
+          { "offset": 1, "equals": 4 },
+          { "offset": 2, "equals": 0 }
+        ],
+        "minLength": 17
+      },
+      "extract": {
+        "percent": {
+          "offset": 6,
+          "type": "u8",
+          "min": 0,
+          "max": 100
+        },
+        "charging": {
+          "offset": 7,
+          "type": "u8",
+          "map": {
+            "0": "Discharging",
+            "1": "Charging"
+          }
+        },
+        "voltageMv": {
+          "offset": 8,
+          "type": "u16be"
+        }
+      }
+    }
+  },
+  "polling": {
+    "intervalSeconds": 60,
+    "timeoutSeconds": 2,
+    "jitterSeconds": 5,
+    "retry": {
+      "maxAttempts": 2,
+      "backoffMs": 300
+    }
+  },
+  "metadata": {
+    "notes": "Lofree Control HUB status query (cmd 0x04, keyboard flag 0x80, whole-frame sum 0x55). Reply byte 6 is battery percent, byte 7 is charging (1 = charging), bytes 8-9 are voltage in millivolts, big-endian.",
+    "source": "https://lofree.tech/home/ (Control HUB); https://github.com/HeyOkay/HaloBattery/blob/main/providers/lofree.py; D:\\WorkSpace\\LofreeLocker\\docs\\PROTOCOL.md"
+  }
+}

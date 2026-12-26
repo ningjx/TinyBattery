@@ -1,7 +1,9 @@
+using System.IO;
 using System.Text.Json;
 using TinyBattery.Abstractions.Devices;
 using TinyBattery.Abstractions.Registry;
 using TinyBattery.Core.Matching;
+using TinyBattery.Core.Serialization;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace TinyBattery.Core.Tests;
@@ -84,8 +86,70 @@ public sealed class DeviceMatcherTests
         Assert.Equal("high", result!.Definition.Id);
     }
 
+    [Fact]
+    public void LofreeDefinition_MatchesLocalReceiverInterface()
+    {
+        var matcher = CreateMatcher(LoadLofreeDefinition());
+
+        var result = matcher.Match(Candidate());
+
+        Assert.NotNull(result);
+        Assert.Equal("lofree.flow-lite", result!.Definition.Id);
+        Assert.Contains(result.Reasons, reason => reason.Contains("17", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void LofreeDefinition_DoesNotMatchSharedIdWith20ByteReports()
+    {
+        var matcher = CreateMatcher(LoadLofreeDefinition());
+        var candidate = Candidate() with
+        {
+            InputReportLength = 20,
+            OutputReportLength = 20,
+        };
+
+        var result = matcher.Match(candidate);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void LofreeDefinition_MatchesCompxReceiverByProductName()
+    {
+        var matcher = CreateMatcher(LoadLofreeDefinition());
+        var candidate = new DeviceCandidate(
+            "compx-receiver",
+            TransportKind.Hid,
+            VendorId: 0x3554,
+            ProductId: 0xFA0A,
+            ProductName: "2.4G Wireless Receiver",
+            UsagePage: 0xFF02,
+            Usage: 0x0002,
+            InputReportLength: 17,
+            OutputReportLength: 17);
+
+        var result = matcher.Match(candidate);
+        var wrongProduct = matcher.Match(candidate with { ProductName = "Other Receiver" });
+
+        Assert.NotNull(result);
+        Assert.Equal("lofree.flow-lite", result!.Definition.Id);
+        Assert.Null(wrongProduct);
+    }
+
     private static DeviceMatcher CreateMatcher(params DeviceDefinition[] definitions) =>
         new(new StubStore(definitions), NullLogger<DeviceMatcher>.Instance);
+
+    private static DeviceDefinition LoadLofreeDefinition()
+    {
+        var path = Path.Combine(
+            AppContext.BaseDirectory,
+            "Fixtures",
+            "lofree.flow-lite.json");
+        return JsonSerializer.Deserialize<DeviceDefinition>(
+            File.ReadAllText(path),
+            DefinitionJson.Options)
+            ?? throw new InvalidOperationException("Lofree fixture could not be deserialized.");
+    }
 
     private static DeviceDefinition Definition(
         string id,
@@ -122,6 +186,7 @@ public sealed class DeviceMatcherTests
         ProductId: 0x024F,
         ProductName: "Lofree Flow Lite",
         UsagePage: 0xFF02,
+        Usage: 0x0002,
         Interface: "MI_01",
         InputReportLength: 17,
         OutputReportLength: 17);

@@ -33,6 +33,8 @@
   <ItemGroup>
     <EmbeddedResource Include="..\TinyBattery.Plugin.Logitech\devices\g913-tkl.json"
                       LogicalName="TinyBattery.Bundled.logitech.devices.g913-tkl.json" />
+    <EmbeddedResource Include="..\TinyBattery.Plugin.Lofree\devices\lofree.flow-lite.json"
+                      LogicalName="TinyBattery.Bundled.lofree.devices.lofree.flow-lite.json" />
     <EmbeddedResource Include="..\TinyBattery.Plugin.ClassicTheme\themes\classic\theme.json"
                       LogicalName="TinyBattery.Bundled.classic.theme.json" />
     <EmbeddedResource Include="..\TinyBattery.Plugin.ClassicTheme\themes\classic\icon.svg"

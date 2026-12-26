@@ -11,6 +11,8 @@ public sealed class BundledPluginInstaller
 {
     private const string LogitechResource =
         "TinyBattery.Bundled.logitech.devices.g913-tkl.json";
+    private const string LofreeResource =
+        "TinyBattery.Bundled.lofree.devices.lofree.flow-lite.json";
     private const string ClassicThemeResource =
         "TinyBattery.Bundled.classic.theme.json";
     private const string ClassicIconResource =
@@ -46,6 +48,14 @@ public sealed class BundledPluginInstaller
             WriteResource(LogitechResource, devicePath);
             _catalog.AddDeviceDefinitionPath(devicePath);
             _registrar.Register(new LogitechPlugin(), directory);
+        }
+
+        if (!ExternalPluginExists("lofree"))
+        {
+            var directory = Path.Combine(root, "lofree");
+            var devicePath = Path.Combine(directory, "devices", "lofree.flow-lite.json");
+            WriteResource(LofreeResource, devicePath);
+            _catalog.AddDeviceDefinitionPath(devicePath);
         }
 
         if (!ExternalPluginExists("classic-theme"))

@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
-    <None Include="..\..\samples\plugins\lofree\devices\lofree.flow-lite.json"
+    <None Include="..\..\src\TinyBattery.Plugin.Lofree\devices\lofree.flow-lite.json"
           Link="Fixtures\lofree.flow-lite.json"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

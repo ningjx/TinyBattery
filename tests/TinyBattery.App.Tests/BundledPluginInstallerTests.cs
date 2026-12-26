@@ -1,0 +1,89 @@
+using System.IO;
+using Microsoft.Extensions.Logging.Abstractions;
+using TinyBattery.Abstractions.Plugins;
+using TinyBattery.App.Plugins;
+using TinyBattery.Infrastructure.Paths;
+using TinyBattery.Infrastructure.Plugins;
+
+namespace TinyBattery.App.Tests;
+
+public sealed class BundledPluginInstallerTests
+{
+    [Fact]
+    public void Install_WritesBundledLofreeDevice()
+    {
+        var root = CreateRoot();
+        try
+        {
+            var paths = new AppPaths(root);
+            var catalog = new PluginAssetCatalog();
+            var installer = new BundledPluginInstaller(
+                paths,
+                catalog,
+                new RecordingRegistrar(),
+                NullLogger<BundledPluginInstaller>.Instance);
+
+            installer.Install();
+
+            var lofreePath = Assert.Single(
+                catalog.DeviceDefinitionPaths,
+                path => path.EndsWith(
+                    Path.Combine("lofree", "devices", "lofree.flow-lite.json"),
+                    StringComparison.OrdinalIgnoreCase));
+            Assert.True(File.Exists(lofreePath));
+            Assert.Contains("\"id\": \"lofree.flow-lite\"", File.ReadAllText(lofreePath));
+        }
+        finally
+        {
+            DeleteRoot(root);
+        }
+    }
+
+    [Fact]
+    public void Install_RespectsExternalLofreePlugin()
+    {
+        var root = CreateRoot();
+        try
+        {
+            var paths = new AppPaths(root);
+            Directory.CreateDirectory(Path.Combine(paths.PluginsDirectory, "lofree"));
+            File.WriteAllText(
+                Path.Combine(paths.PluginsDirectory, "lofree", "plugin.json"),
+                "{}");
+            var catalog = new PluginAssetCatalog();
+            var installer = new BundledPluginInstaller(
+                paths,
+                catalog,
+                new RecordingRegistrar(),
+                NullLogger<BundledPluginInstaller>.Instance);
+
+            installer.Install();
+
+            Assert.DoesNotContain(
+                catalog.DeviceDefinitionPaths,
+                path => path.Contains($"{Path.DirectorySeparatorChar}lofree{Path.DirectorySeparatorChar}devices{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            DeleteRoot(root);
+        }
+    }
+
+    private static string CreateRoot() =>
+        Path.Combine(Path.GetTempPath(), "TinyBattery.Tests", Guid.NewGuid().ToString("N"));
+
+    private static void DeleteRoot(string root)
+    {
+        if (Directory.Exists(root))
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private sealed class RecordingRegistrar : IBuiltInPluginRegistrar
+    {
+        public void Register(ITinyBatteryPlugin plugin, string pluginDirectory)
+        {
+        }
+    }
+}
