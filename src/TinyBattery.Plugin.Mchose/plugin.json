@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "mchose",
+  "name": "MCHOSE Devices",
+  "version": "1.0.0",
+  "description": "Read-only battery support for MCHOSE A7 V3 Pro on its 2.4 GHz receiver: percentage and charging state.",
+  "devices": ["devices"]
+}

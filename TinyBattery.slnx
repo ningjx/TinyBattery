@@ -8,6 +8,7 @@
     <Project Path="src/TinyBattery.Plugin.ClassicTheme/TinyBattery.Plugin.ClassicTheme.csproj" />
     <Project Path="src/TinyBattery.Plugin.Logitech/TinyBattery.Plugin.Logitech.csproj" />
     <Project Path="src/TinyBattery.Plugin.Lofree/TinyBattery.Plugin.Lofree.csproj" />
+    <Project Path="src/TinyBattery.Plugin.Mchose/TinyBattery.Plugin.Mchose.csproj" />
     <Project Path="src/TinyBattery.Protocols/TinyBattery.Protocols.csproj" />
   </Folder>
   <Folder Name="/tests/">

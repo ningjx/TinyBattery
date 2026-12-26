@@ -43,7 +43,7 @@ my-plugin/
 - exe 同级的 `plugins\<插件名>\`
 - 单文件解压目录的 `plugins\<插件名>\`
 
-内置插件 `logitech`、`lofree` 和 `classic-theme` 会优先使用内置资源；如果上述目录中存在同名 ID 的外部插件，则使用外部插件。不要复用这些 ID。
+内置插件 `logitech`、`lofree`、`mchose` 和 `classic-theme` 会优先使用内置资源；如果上述目录中存在同名 ID 的外部插件，则使用外部插件。不要复用这些 ID。
 
 ## plugin.json
 

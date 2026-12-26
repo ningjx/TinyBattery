@@ -40,6 +40,36 @@ public sealed class BundledPluginInstallerTests
     }
 
     [Fact]
+    public void Install_WritesBundledMchoseDevice()
+    {
+        var root = CreateRoot();
+        try
+        {
+            var paths = new AppPaths(root);
+            var catalog = new PluginAssetCatalog();
+            var installer = new BundledPluginInstaller(
+                paths,
+                catalog,
+                new RecordingRegistrar(),
+                NullLogger<BundledPluginInstaller>.Instance);
+
+            installer.Install();
+
+            var mchosePath = Assert.Single(
+                catalog.DeviceDefinitionPaths,
+                path => path.EndsWith(
+                    Path.Combine("mchose", "devices", "mchose.a7-v3-pro.json"),
+                    StringComparison.OrdinalIgnoreCase));
+            Assert.True(File.Exists(mchosePath));
+            Assert.Contains("\"id\": \"mchose.a7-v3-pro\"", File.ReadAllText(mchosePath));
+        }
+        finally
+        {
+            DeleteRoot(root);
+        }
+    }
+
+    [Fact]
     public void Install_RespectsExternalLofreePlugin()
     {
         var root = CreateRoot();

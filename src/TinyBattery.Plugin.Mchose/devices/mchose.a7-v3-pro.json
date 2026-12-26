@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../schemas/device-definition.schema.json",
+  "schemaVersion": 2,
+  "version": "1.0.0",
+  "id": "mchose.a7-v3-pro",
+  "displayName": "MCHOSE A7 V3 Pro",
+  "vendor": "MCHOSE",
+  "enabled": true,
+  "priority": 0,
+  "matches": [
+    {
+      "label": "2.4G Receiver (3837:1018)",
+      "transport": "hid",
+      "vendorId": 14391,
+      "productId": 4120,
+      "usagePage": 65281,
+      "usage": 1,
+      "interface": "MI_02",
+      "inputReportLength": 64,
+      "outputReportLength": 64,
+      "productRegex": "^MCHOSE A7 V3 Pro$"
+    }
+  ],
+  "protocol": {
+    "kind": "hid.request-response",
+    "options": {
+      "reportId": 77,
+      "includeReportId": true,
+      "timeoutMs": 3000,
+      "request": {
+        "payload": [
+          1, 1, 0, 0, 9, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0
+        ],
+        "checksum": {
+          "kind": "xor8",
+          "range": [2, 7],
+          "at": 8
+        }
+      },
+      "response": {
+        "match": [
+          { "offset": 0, "equals": 77 },
+          { "offset": 1, "equals": 1 },
+          { "offset": 2, "equals": 1 },
+          { "offset": 4, "equals": 0 },
+          { "offset": 5, "equals": 9 },
+          { "offset": 8, "equals": 55 },
+          { "offset": 9, "equals": 56 }
+        ],
+        "minLength": 21
+      },
+      "extract": {
+        "percent": {
+          "offset": 20,
+          "type": "u8",
+          "min": 1,
+          "max": 100
+        },
+        "charging": {
+          "offset": 19,
+          "type": "u8",
+          "map": {
+            "0": "Discharging",
+            "1": "Charging"
+          }
+        }
+      }
+    }
+  },
+  "polling": {
+    "intervalSeconds": 60,
+    "timeoutSeconds": 3,
+    "jitterSeconds": 5,
+    "retry": {
+      "maxAttempts": 2,
+      "backoffMs": 300
+    }
+  },
+  "metadata": {
+    "notes": "M HUB V3 readDeviceInfo query: 64-byte report 0x4D, command 0x0900 (bytes 4-5, little-endian), XOR checksum of bytes 2..7 at byte 8. Reply payload starts at byte 8: vendor 0x3837 at bytes 8-9, charging flag at byte 19 (0 = not charging, 1 = charging), battery percent at byte 20.",
+    "source": "https://www.mchose.com.cn/ (M HUB); https://github.com/alexfrih/mchose-linux/blob/main/PROTOCOL.md; https://github.com/HeyOkay/HaloBattery/blob/main/providers/mchose.py"
+  }
+}

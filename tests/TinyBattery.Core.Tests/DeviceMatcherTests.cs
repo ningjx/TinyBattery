@@ -136,8 +136,68 @@ public sealed class DeviceMatcherTests
         Assert.Null(wrongProduct);
     }
 
+    [Fact]
+    public void MchoseDefinition_MatchesLocalReceiverInterface()
+    {
+        var matcher = CreateMatcher(LoadMchoseDefinition());
+        var candidate = MchoseCandidate();
+
+        var result = matcher.Match(candidate);
+
+        Assert.NotNull(result);
+        Assert.Equal("mchose.a7-v3-pro", result!.Definition.Id);
+    }
+
+    [Fact]
+    public void MchoseDefinition_RejectsOtherCollectionProductAndReportSize()
+    {
+        var matcher = CreateMatcher(LoadMchoseDefinition());
+        var candidate = MchoseCandidate();
+
+        Assert.Null(matcher.Match(candidate with
+        {
+            UsagePage = 0xFF0B,
+            Usage = 0x00C4,
+            InputReportLength = 61,
+            OutputReportLength = 61,
+        }));
+        Assert.Null(matcher.Match(candidate with
+        {
+            InputReportLength = 41,
+            OutputReportLength = 41,
+        }));
+        Assert.Null(matcher.Match(candidate with
+        {
+            ProductName = "MCHOSE A7 V3 Ultra+",
+        }));
+    }
+
     private static DeviceMatcher CreateMatcher(params DeviceDefinition[] definitions) =>
         new(new StubStore(definitions), NullLogger<DeviceMatcher>.Instance);
+
+    private static DeviceCandidate MchoseCandidate() => new(
+        "mchose-receiver",
+        TransportKind.Hid,
+        VendorId: 0x3837,
+        ProductId: 0x1018,
+        ProductName: "MCHOSE A7 V3 Pro",
+        UsagePage: 0xFF01,
+        Usage: 0x0001,
+        Interface: "MI_02",
+        InputReportLength: 64,
+        OutputReportLength: 64);
+
+    private static DeviceDefinition LoadMchoseDefinition()
+    {
+        var path = Path.Combine(
+            AppContext.BaseDirectory,
+            "Fixtures",
+            "mchose.a7-v3-pro.json");
+        return JsonSerializer.Deserialize<DeviceDefinition>(
+            File.ReadAllText(path),
+            DefinitionJson.Options)
+            ?? throw new InvalidOperationException("MCHOSE fixture could not be deserialized.");
+    }
 
     private static DeviceDefinition LoadLofreeDefinition()
     {

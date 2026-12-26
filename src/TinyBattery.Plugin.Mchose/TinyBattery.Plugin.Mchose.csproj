@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="Never" />
+    <None Include="devices\**\*"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <Target Name="CopyPluginToApp" AfterTargets="Build">
+    <PropertyGroup>
+      <PluginAppDir>$(MSBuildProjectDirectory)\..\TinyBattery.App\bin\$(Configuration)\net10.0-windows\plugins\mchose</PluginAppDir>
+      <PluginCliDir>$(MSBuildProjectDirectory)\..\TinyBattery.Cli\bin\$(Configuration)\net10.0-windows\plugins\mchose</PluginCliDir>
+    </PropertyGroup>
+
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\plugin.json"
+          DestinationFiles="$(PluginAppDir)\plugin.json"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\plugin.json"
+          DestinationFiles="$(PluginCliDir)\plugin.json"
+          SkipUnchangedFiles="true" />
+
+    <ItemGroup>
+      <PluginDeviceFiles Include="$(MSBuildProjectDirectory)\devices\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PluginDeviceFiles)"
+          DestinationFolder="$(PluginAppDir)\devices\%(RecursiveDir)"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PluginDeviceFiles)"
+          DestinationFolder="$(PluginCliDir)\devices\%(RecursiveDir)"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
