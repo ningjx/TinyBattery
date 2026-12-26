@@ -19,7 +19,7 @@
     <ProjectReference Include="..\TinyBattery.Core\TinyBattery.Core.csproj" />
     <ProjectReference Include="..\TinyBattery.Infrastructure\TinyBattery.Infrastructure.csproj" />
     <ProjectReference Include="..\TinyBattery.Protocols\TinyBattery.Protocols.csproj" />
-    <ProjectReference Include="..\TinyBattery.Plugin.Logitech\TinyBattery.Plugin.Logitech.csproj" />
+    <ProjectReference Include="..\..\plugins\logitech\TinyBattery.Plugin.Logitech.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,15 +31,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="..\TinyBattery.Plugin.Logitech\devices\g913-tkl.json"
+    <EmbeddedResource Include="..\..\plugins\logitech\devices\g913-tkl.json"
                       LogicalName="TinyBattery.Bundled.logitech.devices.g913-tkl.json" />
-    <EmbeddedResource Include="..\TinyBattery.Plugin.Lofree\devices\lofree.flow-lite.json"
+    <EmbeddedResource Include="..\..\plugins\lofree\devices\lofree.flow-lite.json"
                       LogicalName="TinyBattery.Bundled.lofree.devices.lofree.flow-lite.json" />
-    <EmbeddedResource Include="..\TinyBattery.Plugin.Mchose\devices\mchose.a7-v3-pro.json"
+    <EmbeddedResource Include="..\..\plugins\mchose\devices\mchose.a7-v3-pro.json"
                       LogicalName="TinyBattery.Bundled.mchose.devices.mchose.a7-v3-pro.json" />
-    <EmbeddedResource Include="..\TinyBattery.Plugin.ClassicTheme\themes\classic\theme.json"
+    <EmbeddedResource Include="..\..\plugins\classic-theme\themes\classic\theme.json"
                       LogicalName="TinyBattery.Bundled.classic.theme.json" />
-    <EmbeddedResource Include="..\TinyBattery.Plugin.ClassicTheme\themes\classic\icon.svg"
+    <EmbeddedResource Include="..\..\plugins\classic-theme\themes\classic\icon.svg"
                       LogicalName="TinyBattery.Bundled.classic.icon.svg" />
   </ItemGroup>
 

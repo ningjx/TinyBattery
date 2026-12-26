@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -17,8 +17,8 @@
 
   <Target Name="CopyPluginToApp" AfterTargets="Build">
     <PropertyGroup>
-      <PluginAppDir>$(MSBuildProjectDirectory)\..\TinyBattery.App\bin\$(Configuration)\net10.0-windows\plugins\mchose</PluginAppDir>
-      <PluginCliDir>$(MSBuildProjectDirectory)\..\TinyBattery.Cli\bin\$(Configuration)\net10.0-windows\plugins\mchose</PluginCliDir>
+      <PluginAppDir>$(MSBuildProjectDirectory)\..\..\src\TinyBattery.App\bin\$(Configuration)\net10.0-windows\plugins\lofree</PluginAppDir>
+      <PluginCliDir>$(MSBuildProjectDirectory)\..\..\src\TinyBattery.Cli\bin\$(Configuration)\net10.0-windows\plugins\lofree</PluginCliDir>
     </PropertyGroup>
 
     <Copy SourceFiles="$(MSBuildProjectDirectory)\plugin.json"

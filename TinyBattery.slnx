@@ -5,11 +5,13 @@
     <Project Path="src/TinyBattery.Cli/TinyBattery.Cli.csproj" />
     <Project Path="src/TinyBattery.Core/TinyBattery.Core.csproj" />
     <Project Path="src/TinyBattery.Infrastructure/TinyBattery.Infrastructure.csproj" />
-    <Project Path="src/TinyBattery.Plugin.ClassicTheme/TinyBattery.Plugin.ClassicTheme.csproj" />
-    <Project Path="src/TinyBattery.Plugin.Logitech/TinyBattery.Plugin.Logitech.csproj" />
-    <Project Path="src/TinyBattery.Plugin.Lofree/TinyBattery.Plugin.Lofree.csproj" />
-    <Project Path="src/TinyBattery.Plugin.Mchose/TinyBattery.Plugin.Mchose.csproj" />
     <Project Path="src/TinyBattery.Protocols/TinyBattery.Protocols.csproj" />
+  </Folder>
+  <Folder Name="/plugins/">
+    <Project Path="plugins/classic-theme/TinyBattery.Plugin.ClassicTheme.csproj" />
+    <Project Path="plugins/logitech/TinyBattery.Plugin.Logitech.csproj" />
+    <Project Path="plugins/lofree/TinyBattery.Plugin.Lofree.csproj" />
+    <Project Path="plugins/mchose/TinyBattery.Plugin.Mchose.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TinyBattery.App.Tests/TinyBattery.App.Tests.csproj" />

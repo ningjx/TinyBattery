@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TinyBattery.Abstractions\TinyBattery.Abstractions.csproj" Private="false" />
+    <ProjectReference Include="..\..\src\TinyBattery.Abstractions\TinyBattery.Abstractions.csproj" Private="false" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
@@ -21,8 +21,8 @@
 
   <Target Name="CopyPluginToApp" AfterTargets="Build">
     <PropertyGroup>
-      <PluginAppDir>$(MSBuildProjectDirectory)\..\TinyBattery.App\bin\$(Configuration)\net10.0-windows\plugins\logitech</PluginAppDir>
-      <PluginCliDir>$(MSBuildProjectDirectory)\..\TinyBattery.Cli\bin\$(Configuration)\net10.0-windows\plugins\logitech</PluginCliDir>
+      <PluginAppDir>$(MSBuildProjectDirectory)\..\..\src\TinyBattery.App\bin\$(Configuration)\net10.0-windows\plugins\logitech</PluginAppDir>
+      <PluginCliDir>$(MSBuildProjectDirectory)\..\..\src\TinyBattery.Cli\bin\$(Configuration)\net10.0-windows\plugins\logitech</PluginCliDir>
     </PropertyGroup>
 
     <RemoveDir Directories="$(PluginAppDir)\devices" />
