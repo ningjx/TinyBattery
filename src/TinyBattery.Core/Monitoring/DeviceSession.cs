@@ -11,6 +11,7 @@ internal sealed class DeviceSession : IAsyncDisposable
     private readonly IDeviceTransport _transport;
     private readonly IProtocolRegistry _protocols;
     private readonly IBatteryStateStore _state;
+    private readonly IBatteryReadingCache _cache;
     private readonly ILogger _logger;
     private readonly CancellationTokenSource _cts = new();
     private readonly SemaphoreSlim _refreshSignal = new(0, 1);
@@ -27,6 +28,7 @@ internal sealed class DeviceSession : IAsyncDisposable
         DeviceDefinition definition,
         IProtocolRegistry protocols,
         IBatteryStateStore state,
+        IBatteryReadingCache cache,
         ILogger logger)
     {
         _transport = transport;
@@ -34,6 +36,7 @@ internal sealed class DeviceSession : IAsyncDisposable
         Definition = definition;
         _protocols = protocols;
         _state = state;
+        _cache = cache;
         _logger = logger;
     }
 
@@ -47,7 +50,38 @@ internal sealed class DeviceSession : IAsyncDisposable
 
     public void Start()
     {
+        SeedFromCache();
         _loop = Task.Run(() => RunAsync(_cts.Token));
+    }
+
+    private void SeedFromCache()
+    {
+        var cached = _cache.GetReadings(Candidate.StableId);
+        if (cached.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var reading in cached)
+        {
+            _lastReadings[reading.LogicalDeviceId] = reading;
+            _state.Update(new DeviceSnapshot(
+                reading.LogicalDeviceId,
+                reading.DisplayName,
+                DeviceConnectionState.Discovered,
+                reading.Battery,
+                reading.Battery.Timestamp,
+                LastError: null,
+                IsStale: true));
+        }
+
+        _logger.LogInformation(
+            "Restored cached battery reading for '{Device}': {Readings}.",
+            Definition.DisplayName,
+            string.Join(
+                ", ",
+                cached.Select(reading =>
+                    $"{reading.Battery.Percent?.ToString() ?? "?"}%")));
     }
 
     public void RequestRefresh()
@@ -186,6 +220,17 @@ internal sealed class DeviceSession : IAsyncDisposable
             _placeholder = false;
         }
 
+        var currentIds = readings
+            .Select(reading => reading.LogicalDeviceId)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var staleId in _lastReadings.Keys
+            .Where(logicalId => !currentIds.Contains(logicalId))
+            .ToArray())
+        {
+            _lastReadings.Remove(staleId);
+            _state.Remove(staleId);
+        }
+
         foreach (var reading in readings)
         {
             _lastReadings[reading.LogicalDeviceId] = reading;
@@ -198,6 +243,8 @@ internal sealed class DeviceSession : IAsyncDisposable
                 null,
                 IsStale: false));
         }
+
+        _cache.Save(Candidate.StableId, readings);
 
         _logger.LogInformation(
             "Battery update for '{Device}': {Readings}.",

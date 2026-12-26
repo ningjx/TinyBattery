@@ -29,6 +29,10 @@ public static class TrayDisplaySelector
             .Where(IsReadable)
             .OrderBy(snapshot => snapshot.DisplayName, StringComparer.OrdinalIgnoreCase)
             .ToArray();
+        var sleeping = snapshots
+            .Where(snapshot => !IsReadable(snapshot))
+            .OrderBy(snapshot => snapshot.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         for (var index = 0; index < slotCount; index++)
@@ -49,20 +53,23 @@ public static class TrayDisplaySelector
                 slots[0] = readable
                     .OrderBy(snapshot => snapshot.Battery!.Percent ?? int.MaxValue)
                     .ThenBy(snapshot => snapshot.DisplayName, StringComparer.OrdinalIgnoreCase)
-                    .FirstOrDefault();
+                    .FirstOrDefault()
+                    ?? sleeping.FirstOrDefault();
             }
             else
             {
-                for (var index = 0; index < Math.Min(slotCount, readable.Length); index++)
+                var candidates = readable.Concat(sleeping).ToArray();
+                for (var index = 0; index < Math.Min(slotCount, candidates.Length); index++)
                 {
-                    slots[index] = readable[index];
-                    used.Add(readable[index].LogicalDeviceId);
+                    slots[index] = candidates[index];
+                    used.Add(candidates[index].LogicalDeviceId);
                 }
             }
         }
         else
         {
             var available = readable
+                .Concat(sleeping)
                 .Where(snapshot => !used.Contains(snapshot.LogicalDeviceId))
                 .ToArray();
             var availableIndex = 0;
@@ -88,8 +95,8 @@ public static class TrayDisplaySelector
             }
         }
 
-        var hasReadable = slots.Any(snapshot => snapshot is not null && IsReadable(snapshot));
-        return new TrayDisplayResult(slots, !hasReadable);
+        var hasSelection = slots.Any(snapshot => snapshot is not null);
+        return new TrayDisplayResult(slots, !hasSelection);
     }
 
     public static DeviceSnapshot? Select(

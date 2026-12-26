@@ -63,6 +63,92 @@ public sealed class TrayDisplaySelectorTests
         Assert.True(TrayDisplaySelector.ShouldUseDefaultIcon(themeId, null));
     }
 
+    [Fact]
+    public void SleepingSnapshotWithCachedReading_IsSelectedAndReadable()
+    {
+        var timestamp = DateTimeOffset.UtcNow.AddHours(-1);
+        var sleeping = new DeviceSnapshot(
+            "device",
+            "Device",
+            DeviceConnectionState.Asleep,
+            new BatteryReading(
+                95,
+                4258,
+                ChargingState.Discharging,
+                timestamp),
+            timestamp,
+            "Timed out.",
+            IsStale: true);
+
+        var result = TrayDisplaySelector.Resolve(
+            [sleeping],
+            [],
+            slotCount: 1,
+            themeAvailable: true);
+
+        Assert.False(result.UseDefaultIcon);
+        Assert.Same(sleeping, result.Slots[0]);
+        Assert.True(TrayDisplaySelector.IsReadable(sleeping));
+    }
+
+    [Fact]
+    public void SleepingSnapshotWithoutReading_KeepsAssignedDeviceSelected()
+    {
+        var sleeping = new DeviceSnapshot(
+            "device",
+            "Device",
+            DeviceConnectionState.Asleep,
+            Battery: null,
+            LastSuccess: null,
+            "Timed out.",
+            IsStale: false);
+
+        var result = TrayDisplaySelector.Resolve(
+            [sleeping],
+            ["device"],
+            slotCount: 1,
+            themeAvailable: true);
+
+        Assert.False(result.UseDefaultIcon);
+        Assert.Same(sleeping, result.Slots[0]);
+        Assert.False(TrayDisplaySelector.IsReadable(sleeping));
+    }
+
+    [Fact]
+    public void SleepingSnapshotOnly_IsAutoSelectedInsteadOfDefaultIcon()
+    {
+        var sleeping = new DeviceSnapshot(
+            "device",
+            "Device",
+            DeviceConnectionState.Asleep,
+            Battery: null,
+            LastSuccess: null,
+            "Timed out.",
+            IsStale: false);
+
+        var result = TrayDisplaySelector.Resolve(
+            [sleeping],
+            [],
+            slotCount: 1,
+            themeAvailable: true);
+
+        Assert.False(result.UseDefaultIcon);
+        Assert.Same(sleeping, result.Slots[0]);
+    }
+
+    [Fact]
+    public void NoSnapshots_UsesDefaultIcon()
+    {
+        var result = TrayDisplaySelector.Resolve(
+            [],
+            [],
+            slotCount: 1,
+            themeAvailable: true);
+
+        Assert.True(result.UseDefaultIcon);
+        Assert.Null(result.Slots[0]);
+    }
+
     private static DeviceSnapshot Snapshot(string id, int? percent)
     {
         var battery = percent is null

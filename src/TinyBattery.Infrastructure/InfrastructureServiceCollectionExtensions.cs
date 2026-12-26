@@ -7,6 +7,7 @@ using TinyBattery.Abstractions.Paths;
 using TinyBattery.Abstractions.Plugins;
 using TinyBattery.Abstractions.Settings;
 using TinyBattery.Abstractions.Startup;
+using TinyBattery.Abstractions.State;
 using TinyBattery.Abstractions.Transports;
 using TinyBattery.Abstractions.Updating;
 using TinyBattery.Infrastructure.Assets;
@@ -16,6 +17,7 @@ using TinyBattery.Infrastructure.Paths;
 using TinyBattery.Infrastructure.Plugins;
 using TinyBattery.Infrastructure.Settings;
 using TinyBattery.Infrastructure.Startup;
+using TinyBattery.Infrastructure.State;
 using TinyBattery.Infrastructure.Updating;
 
 namespace TinyBattery.Infrastructure;
@@ -29,6 +31,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.TryAddSingleton<IUserSettingsStore, JsonUserSettingsStore>();
         services.TryAddSingleton<IAutoStartService, RegistryAutoStartService>();
         services.TryAddSingleton<IInstalledPackageStore, JsonInstalledPackageStore>();
+        services.TryAddSingleton<IBatteryReadingCache, JsonBatteryReadingCache>();
         services.TryAddSingleton<IImageAssetValidator, SystemDrawingImageAssetValidator>();
         services.TryAddSingleton<IUpdateService, UpdateService>();
         services.TryAddSingleton(_ => new HttpClient

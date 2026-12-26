@@ -18,5 +18,6 @@ public sealed class AppPathsTests
         Assert.Equal(Path.Combine(root, "plugins"), paths.PluginsDirectory);
         Assert.Equal(Path.Combine(root, "logs"), paths.LogsDirectory);
         Assert.Equal(Path.Combine(root, "settings.json"), paths.SettingsFile);
+        Assert.Equal(Path.Combine(root, "battery-readings.json"), paths.BatteryReadingsFile);
     }
 }

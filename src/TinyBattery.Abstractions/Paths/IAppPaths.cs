@@ -16,6 +16,8 @@ public interface IAppPaths
 
     string InstalledPackagesFile { get; }
 
+    string BatteryReadingsFile { get; }
+
     string UpdateCacheDirectory { get; }
 
     string BackupsDirectory { get; }

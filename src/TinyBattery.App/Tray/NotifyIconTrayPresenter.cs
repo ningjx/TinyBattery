@@ -241,7 +241,7 @@ public sealed class NotifyIconTrayPresenter : ITrayPresenter
                 _logger.LogInformation(
                     "Showing the default tray icon: {Reason}.",
                     hasTheme
-                        ? "no device with a readable battery is selected"
+                        ? "no device is selected"
                         : "no usable theme is installed or selected");
             }
             else
@@ -521,7 +521,7 @@ public sealed class NotifyIconTrayPresenter : ITrayPresenter
         IReadOnlyList<DeviceSnapshot?> slots)
     {
         var devices = slots
-            .Where(snapshot => snapshot is not null && TrayDisplaySelector.IsReadable(snapshot))
+            .Where(snapshot => snapshot is not null)
             .Cast<DeviceSnapshot>()
             .ToArray();
         if (devices.Length == 0)
@@ -535,16 +535,16 @@ public sealed class NotifyIconTrayPresenter : ITrayPresenter
         }
 
         var parts = new List<string>();
-        var readableCount = 0;
+        var deviceCount = 0;
         for (var slotIndex = 0; slotIndex < slots.Count; slotIndex++)
         {
             var snapshot = slots[slotIndex];
-            if (snapshot is null || !TrayDisplaySelector.IsReadable(snapshot))
+            if (snapshot is null)
             {
                 continue;
             }
 
-            readableCount++;
+            deviceCount++;
             if (parts.Count >= 3)
             {
                 continue;
@@ -560,9 +560,9 @@ public sealed class NotifyIconTrayPresenter : ITrayPresenter
             parts.Add($"{label}{percent}");
         }
 
-        if (readableCount > parts.Count)
+        if (deviceCount > parts.Count)
         {
-            parts.Add($"+{readableCount - parts.Count}");
+            parts.Add($"+{deviceCount - parts.Count}");
         }
 
         return $"TinyBattery · {string.Join(" · ", parts)}";

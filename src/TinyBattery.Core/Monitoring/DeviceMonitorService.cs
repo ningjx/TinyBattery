@@ -16,6 +16,7 @@ public sealed class DeviceMonitorService : IHostedService, IDeviceRefreshCoordin
     private readonly IDeviceMatcher _matcher;
     private readonly IProtocolRegistry _protocols;
     private readonly IBatteryStateStore _state;
+    private readonly IBatteryReadingCache _cache;
     private readonly ILoggerFactory _loggerFactory;
     private readonly ILogger<DeviceMonitorService> _logger;
     private readonly ConcurrentDictionary<string, DeviceSession> _sessions =
@@ -29,6 +30,7 @@ public sealed class DeviceMonitorService : IHostedService, IDeviceRefreshCoordin
         IDeviceMatcher matcher,
         IProtocolRegistry protocols,
         IBatteryStateStore state,
+        IBatteryReadingCache cache,
         ILoggerFactory loggerFactory,
         ILogger<DeviceMonitorService> logger)
     {
@@ -36,6 +38,7 @@ public sealed class DeviceMonitorService : IHostedService, IDeviceRefreshCoordin
         _matcher = matcher;
         _protocols = protocols;
         _state = state;
+        _cache = cache;
         _loggerFactory = loggerFactory;
         _logger = logger;
     }
@@ -159,6 +162,7 @@ public sealed class DeviceMonitorService : IHostedService, IDeviceRefreshCoordin
                 item.Definition,
                 _protocols,
                 _state,
+                _cache,
                 _loggerFactory.CreateLogger($"DeviceSession.{item.Definition.Id}"));
             _sessions[stableId] = session;
             session.Start();

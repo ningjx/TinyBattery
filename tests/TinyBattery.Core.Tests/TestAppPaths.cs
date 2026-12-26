@@ -14,6 +14,7 @@ internal sealed class TestAppPaths : IAppPaths
         LogsDirectory = Path.Combine(root, "logs");
         SettingsFile = Path.Combine(root, "settings.json");
         InstalledPackagesFile = Path.Combine(root, "installed-packages.json");
+        BatteryReadingsFile = Path.Combine(root, "battery-readings.json");
         UpdateCacheDirectory = Path.Combine(root, "updates");
         BackupsDirectory = Path.Combine(root, "backups");
     }
@@ -31,6 +32,8 @@ internal sealed class TestAppPaths : IAppPaths
     public string SettingsFile { get; }
 
     public string InstalledPackagesFile { get; }
+
+    public string BatteryReadingsFile { get; }
 
     public string UpdateCacheDirectory { get; }
 
