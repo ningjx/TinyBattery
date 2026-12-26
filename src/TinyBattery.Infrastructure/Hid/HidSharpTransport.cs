@@ -12,6 +12,9 @@ public sealed class HidSharpTransport : IDeviceTransport
     private static readonly Regex InterfaceRegex = new(
         "mi_([0-9a-fA-F]{2})",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    private static readonly Regex CollectionRegex = new(
+        "col([0-9a-fA-F]{2})",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     public TransportKind Kind => TransportKind.Hid;
 
@@ -77,7 +80,14 @@ public sealed class HidSharpTransport : IDeviceTransport
         var manufacturer = TryGet(() => device.Manufacturer);
 #pragma warning restore CS0612
         var product = TryGet(() => device.GetFriendlyName());
-        var stableId = StableId(device, interfaceName, serial);
+        var stableId = BuildStableId(
+            (ushort)device.VendorID,
+            (ushort)device.ProductID,
+            interfaceName,
+            serial,
+            device.DevicePath,
+            caps?.UsagePage,
+            caps?.Usage);
 
         return new DeviceCandidate(
             stableId,
@@ -95,17 +105,48 @@ public sealed class HidSharpTransport : IDeviceTransport
             caps?.OutputReportByteLength ?? device.GetMaxOutputReportLength());
     }
 
-    private static string StableId(
-        HidDevice device,
+    internal static string BuildStableId(
+        ushort vendorId,
+        ushort productId,
         string? interfaceName,
-        string? serial)
+        string? serial,
+        string devicePath,
+        ushort? usagePage,
+        ushort? usage)
     {
-        var identity = $"{device.VendorID:X4}:{device.ProductID:X4}:"
-            + $"{interfaceName ?? "MI_00"}:{serial ?? device.DevicePath}";
+        var collection = CollectionKey(devicePath, usagePage, usage);
+        var identity = $"{vendorId:X4}:{productId:X4}:"
+            + $"{interfaceName ?? "MI_00"}:{collection}:{serial ?? devicePath}";
         var hash = Convert.ToHexString(
             System.Security.Cryptography.SHA256.HashData(
                 Encoding.UTF8.GetBytes(identity)))[..16];
-        return $"{device.VendorID:X4}:{device.ProductID:X4}:{interfaceName ?? "MI_00"}:{hash}";
+        return $"{vendorId:X4}:{productId:X4}:{interfaceName ?? "MI_00"}:{hash}";
+    }
+
+    private static string CollectionKey(
+        string devicePath,
+        ushort? usagePage,
+        ushort? usage)
+    {
+        var signature = usagePage is { } page && usage is { } value
+            ? $"{page:X4}:{value:X4}"
+            : null;
+        var collection = CollectionRegex.Match(devicePath);
+        if (collection.Success)
+        {
+            var index = collection.Groups[1].Value.ToUpperInvariant();
+            return $"{signature ?? "----:----"}@col{index}";
+        }
+
+        if (signature is not null)
+        {
+            return signature;
+        }
+
+        var pathHash = Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(
+                Encoding.UTF8.GetBytes(devicePath)))[..8];
+        return $"path:{pathHash}";
     }
 
     private static string? GetInterfaceName(string devicePath)
